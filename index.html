@@ -82,6 +82,7 @@ h2.seccion span { color: var(--rojo); }
 .nombre small { font-size: .6em; color: var(--beige); margin-left: 6px; }
 .colores { display: flex; gap: 6px; }
 .colores i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--blanco); box-shadow: 0 0 0 2px var(--negro); }
+.codigos { display: flex; flex-direction: column; gap: 10px; }
 .codigo { display: flex; align-items: stretch; gap: 10px; }
 .codigo code {
   flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 8px 14px; border: 2px dashed var(--beige); border-radius: 10px;
@@ -144,6 +145,7 @@ footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); 
   const esIcono = (s) => typeof s === 'string' && /^[A-Za-z0-9_-]+\.(png|webp)$/.test(s);
   const esHex = (s) => typeof s === 'string' && /^#[0-9a-fA-F]{6}$/.test(s);
   const esCodigo = (s) => typeof s === 'string' && /^[A-Za-z0-9]{1,20}$/.test(s);
+  const esCodigoJuego = (s) => typeof s === 'string' && /^[0-9]{1,20}$/.test(s);
 
   /** Crea un elemento con texto (nunca HTML: los datos vienen de fuera). */
   function el(tag, attrs = {}, ...hijos) {
@@ -195,14 +197,15 @@ footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); 
     const colores = el('div', { class: 'colores', 'aria-hidden': 'true' });
     for (const c of (m.colores || []).filter(esHex)) { const i = el('i'); i.style.background = c; colores.append(i); }
 
-    let bloqueCodigo;
-    if (codigo) {
-      const boton = el('button', { class: 'btn', type: 'button', text: 'Copiar', 'aria-label': `Copiar el código ${codigo}` });
-      boton.addEventListener('click', () => copiar(codigo, boton));
-      bloqueCodigo = el('div', { class: 'codigo' }, el('code', {}, el('small', { text: 'Código de mazo' }), document.createTextNode(codigo)), boton);
-    } else {
-      bloqueCodigo = el('p', { class: 'sin-codigo', text: 'Sin código publicado todavía.' });
+    function filaCodigo(etiqueta, valor) {
+      const boton = el('button', { class: 'btn', type: 'button', text: 'Copiar', 'aria-label': `Copiar el ${etiqueta.toLowerCase()} ${valor}` });
+      boton.addEventListener('click', () => copiar(valor, boton));
+      return el('div', { class: 'codigo' }, el('code', {}, el('small', { text: etiqueta }), document.createTextNode(valor)), boton);
     }
+    const codigoJuego = esCodigoJuego(m.codigoJuego) ? m.codigoJuego : null;
+    const filas = [codigoJuego && filaCodigo('Código del juego', codigoJuego), codigo && filaCodigo('Código Egman', codigo)].filter(Boolean);
+    const bloqueCodigo = filas.length ? el('div', { class: 'codigos' }, ...filas)
+                                      : el('p', { class: 'sin-codigo', text: 'Sin código publicado todavía.' });
     const acciones = enlace ? el('div', { class: 'acciones' }, el('a', { class: 'btn fantasma', href: enlace, target: '_blank', rel: 'noopener', text: 'Abrir en Egman ↗' })) : null;
 
     const info = el('div', { style: 'display:flex;flex-direction:column;gap:14px' },
