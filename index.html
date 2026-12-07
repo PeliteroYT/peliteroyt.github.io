@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mazos de Pelitero · Digimon Alysion</title>
+<meta name="description" content="Las listas de Digimon Alysion que juega Pelitero, con su imagen y su código para copiar.">
+<!-- El Tracker sustituye https://gist.githubusercontent.com/PeliteroYT/747f56745c21e40762b0a54eb4fe18d9/raw/datos.json al publicar (datos.json del Gist). En local, ?datos=<url> o datos.json al lado. -->
+<meta name="datos" content="https://gist.githubusercontent.com/PeliteroYT/747f56745c21e40762b0a54eb4fe18d9/raw/datos.json">
+<link rel="icon" href="rango-master.png">
+<style>
+/* Estética del pack «The Demonic Forest» RED (D151), reconstruida en CSS: sin PNG del pack.
+   Colores medidos en sus paneles: fondo #18181D, panel #1A1820, rojo #FA6153, beige #B5A99C.
+   Fuente MOGAMBO (libre: dafont / woodcutter.es). */
+@font-face { font-family: 'Mogambo'; src: url('mogambo.ttf') format('truetype'); font-display: swap; }
+:root {
+  --fondo: #18181d; --panel: #1a1820; --linea: #312e32; --blanco: #fff; --negro: #000;
+  --rojo: #fa6153; --beige: #b5a99c; --texto-2: #c9c3bb;
+  --titulo: 'Mogambo', Impact, 'Arial Black', sans-serif;
+  --cuerpo: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--fondo); }
+body {
+  margin: 0; min-height: 100vh; color: var(--blanco); font: 16px/1.45 var(--cuerpo);
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 105%, rgba(250, 97, 83, .16), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% -10%, rgba(255, 255, 255, .05), transparent 70%),
+    repeating-linear-gradient(45deg, transparent 0 46px, rgba(49, 46, 50, .35) 46px 47px),
+    repeating-linear-gradient(-45deg, transparent 0 46px, rgba(49, 46, 50, .35) 46px 47px),
+    var(--fondo);
+  background-attachment: fixed;
+}
+a { color: inherit; }
+.envoltorio { max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; }
+
+/* ── Panel con el borde del pack: blanco grueso, esquinas redondeadas, etiqueta «XIII» ── */
+.panel {
+  position: relative; background: var(--panel); border: 5px solid var(--blanco); border-radius: 22px;
+  box-shadow: 0 0 0 3px var(--negro), 0 14px 40px rgba(0, 0, 0, .55);
+}
+.panel::after { /* la muesca de la etiqueta, arriba a la derecha */
+  content: '◆ XIII'; position: absolute; top: -5px; right: -5px; padding: 4px 14px 6px 16px;
+  background: var(--blanco); color: var(--negro); font: 15px/1 var(--titulo); letter-spacing: 1px;
+  border-radius: 0 18px 0 16px;
+}
+.esquina { position: absolute; width: 26px; height: 26px; color: var(--blanco); opacity: .9; }
+.esquina.ad { right: 12px; bottom: 12px; }
+.panel.activo { border-color: var(--rojo); box-shadow: 0 0 0 3px var(--negro), 0 0 28px rgba(250, 97, 83, .45), 0 14px 40px rgba(0, 0, 0, .55); }
+.panel.activo::after { background: var(--rojo); }
+
+/* ── Cabecera ── */
+header.cabecera { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; margin-bottom: 36px; }
+.marca h1 { margin: 0; font: clamp(44px, 9vw, 86px)/.9 var(--titulo); letter-spacing: 2px; text-shadow: 4px 4px 0 var(--negro); }
+.marca p { margin: 6px 0 0; font: clamp(18px, 3.2vw, 28px)/1 var(--titulo); color: var(--rojo); letter-spacing: 1.5px; }
+.rango { display: flex; align-items: center; gap: 14px; padding: 16px 26px 16px 18px; min-width: 240px; }
+.rango img { width: 92px; height: auto; filter: drop-shadow(0 4px 10px rgba(250, 97, 83, .35)); }
+.rango .etq { font: 14px/1 var(--titulo); color: var(--beige); letter-spacing: 1px; }
+.rango .valor { font: 34px/1.05 var(--titulo); margin-top: 4px; }
+@media (max-width: 640px) { header.cabecera { grid-template-columns: 1fr; } .rango { justify-self: start; } }
+
+h2.seccion { font: 26px/1 var(--titulo); letter-spacing: 1.5px; margin: 40px 0 18px; display: flex; align-items: center; gap: 12px; }
+h2.seccion::before, h2.seccion::after { content: ''; height: 3px; background: var(--blanco); border-radius: 2px; }
+h2.seccion::before { width: 28px; }
+h2.seccion::after { flex: 1; opacity: .25; }
+h2.seccion span { color: var(--rojo); }
+@media (max-width: 480px) { h2.seccion { font-size: 21px; } }
+
+/* ── Tarjetas de mazo ── */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; }
+.mazo { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 14px; container-type: inline-size; }
+.mazo.grande { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 26px; padding: 24px; align-items: start; }
+@media (max-width: 820px) { .mazo.grande { grid-template-columns: 1fr; } }
+.foto { display: block; border-radius: 12px; overflow: hidden; border: 3px solid var(--negro); background: #0f0e13; aspect-ratio: 1 / 1; }
+.foto img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
+.foto:hover img { transform: scale(1.03); }
+.foto.vacia { display: grid; place-items: center; color: var(--beige); font: 18px/1.2 var(--titulo); text-align: center; padding: 20px; text-decoration: none; }
+.cinta { align-self: flex-start; background: var(--rojo); color: var(--negro); font: 15px/1 var(--titulo); letter-spacing: 1px; padding: 6px 12px 7px; border-radius: 6px; transform: rotate(-2deg); }
+/* El tamaño sigue al ancho de la tarjeta: «Imperialdramon» cabe entero en una de 300 px. */
+.nombre { margin: 0; font: clamp(20px, 7.4cqi, 32px)/1 var(--titulo); letter-spacing: 1px; overflow-wrap: break-word; }
+.mazo.grande .nombre { font-size: clamp(30px, 4.6cqi, 52px); }
+.nombre small { font-size: .6em; color: var(--beige); margin-left: 6px; }
+.colores { display: flex; gap: 6px; }
+.colores i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--blanco); box-shadow: 0 0 0 2px var(--negro); }
+.codigo { display: flex; align-items: stretch; gap: 10px; }
+.codigo code {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 8px 14px; border: 2px dashed var(--beige); border-radius: 10px;
+  font: 600 24px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 3px; user-select: all;
+}
+.codigo code small { font: 12px/1 var(--titulo); color: var(--beige); letter-spacing: 1px; margin-bottom: 4px; }
+.btn {
+  appearance: none; cursor: pointer; border: 3px solid var(--negro); border-radius: 10px; padding: 10px 16px;
+  background: var(--blanco); color: var(--negro); font: 18px/1 var(--titulo); letter-spacing: 1px; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 3px 3px 0 var(--negro);
+  transition: background .15s, transform .1s;
+}
+.btn:hover { background: var(--rojo); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--negro); }
+.btn.ok { background: #57e0b0; }
+.btn.fantasma { background: transparent; color: var(--blanco); border-color: var(--blanco); box-shadow: none; }
+.btn.fantasma:hover { background: var(--blanco); color: var(--negro); }
+.sin-codigo { color: var(--beige); font-style: italic; }
+.acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.aviso { padding: 26px; text-align: center; color: var(--texto-2); }
+footer { margin-top: 48px; text-align: center; color: var(--beige); font-size: 14px; }
+footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); }
+:focus-visible { outline: 3px solid var(--rojo); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pentagrama" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="7"><circle cx="50" cy="50" r="45"/><path d="M50 8 L74.7 84 L10 37 L90 37 L25.3 84 Z" stroke-linejoin="round"/></g></symbol>
+</svg>
+<div class="envoltorio">
+  <header class="cabecera">
+    <div class="marca">
+      <h1>Pelitero</h1>
+      <p>Mazos de Digimon Alysion</p>
+    </div>
+    <div class="panel rango" id="rango" hidden>
+      <img id="rango-icono" alt="" hidden>
+      <div><div class="etq">Rango actual</div><div class="valor" id="rango-valor"></div></div>
+    </div>
+  </header>
+
+  <main id="contenido"><div class="panel aviso">Cargando mazos…</div></main>
+
+  <footer>
+    <b>Pelitero</b> · se actualiza sola desde su registro de partidas<span id="actualizado"></span>.<br>
+    Imágenes y códigos de <a href="https://deckbuilder.egmanevents.com/" target="_blank" rel="noopener">Egman Events</a>.
+  </footer>
+</div>
+
+<script>
+(() => {
+  const meta = document.querySelector('meta[name="datos"]').content;
+  const param = new URLSearchParams(location.search).get('datos');
+  const URL_DATOS = meta.startsWith('https://') ? meta : (param || 'datos.json');
+
+  const EGMAN = 'https://deckbuilder.egmanevents.com/d/';
+  const esImagen = (s) => typeof s === 'string' && /^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(s);
+  const esIcono = (s) => typeof s === 'string' && /^[A-Za-z0-9_-]+\.(png|webp)$/.test(s);
+  const esHex = (s) => typeof s === 'string' && /^#[0-9a-fA-F]{6}$/.test(s);
+  const esCodigo = (s) => typeof s === 'string' && /^[A-Za-z0-9]{1,20}$/.test(s);
+
+  /** Crea un elemento con texto (nunca HTML: los datos vienen de fuera). */
+  function el(tag, attrs = {}, ...hijos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const h of hijos) if (h) n.append(h);
+    return n;
+  }
+  function esquina(pos) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', 'esquina ' + pos); s.setAttribute('aria-hidden', 'true');
+    const u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    u.setAttribute('href', '#pentagrama'); s.append(u); return s;
+  }
+
+  async function copiar(texto, boton) {
+    try { await navigator.clipboard.writeText(texto); }
+    catch {
+      const t = el('textarea'); t.value = texto; document.body.append(t); t.select();
+      document.execCommand('copy'); t.remove();
+    }
+    boton.textContent = '¡Copiado!'; boton.classList.add('ok');
+    setTimeout(() => { boton.textContent = 'Copiar'; boton.classList.remove('ok'); }, 1600);
+  }
+
+  function tarjeta(m, grande) {
+    const codigo = esCodigo(m.codigo) ? m.codigo : null;
+    const enlace = codigo ? EGMAN + encodeURIComponent(codigo) : null;
+    const titulo = `${m.nombre}${m.version ? ' ' + m.version : ''}`;
+
+    let foto;
+    if (esImagen(m.imagen)) {
+      const img = el('img', { src: m.imagen, alt: `Lista de ${titulo}`, loading: grande ? 'eager' : 'lazy', decoding: 'async' });
+      foto = el('a', { class: 'foto', href: m.imagen, target: '_blank', rel: 'noopener', title: 'Ver la lista a tamaño completo' }, img);
+      // Si la imagen aún no está (Pages tarda ~1 min en publicarla), la tarjeta sigue siendo útil.
+      img.addEventListener('error', () => foto.replaceWith(fotoVacia('La imagen llega en un momento')), { once: true });
+    } else {
+      foto = fotoVacia('Sin imagen todavía');
+    }
+    function fotoVacia(txt) {
+      return enlace ? el('a', { class: 'foto vacia', href: enlace, target: '_blank', rel: 'noopener', text: txt + ' · ábrela en Egman ↗' })
+                    : el('div', { class: 'foto vacia', text: txt });
+    }
+
+    const nombre = el('h3', { class: 'nombre' }, document.createTextNode(m.nombre), m.version ? el('small', { text: m.version }) : null);
+    const colores = el('div', { class: 'colores', 'aria-hidden': 'true' });
+    for (const c of (m.colores || []).filter(esHex)) { const i = el('i'); i.style.background = c; colores.append(i); }
+
+    let bloqueCodigo;
+    if (codigo) {
+      const boton = el('button', { class: 'btn', type: 'button', text: 'Copiar', 'aria-label': `Copiar el código ${codigo}` });
+      boton.addEventListener('click', () => copiar(codigo, boton));
+      bloqueCodigo = el('div', { class: 'codigo' }, el('code', {}, el('small', { text: 'Código de mazo' }), document.createTextNode(codigo)), boton);
+    } else {
+      bloqueCodigo = el('p', { class: 'sin-codigo', text: 'Sin código publicado todavía.' });
+    }
+    const acciones = enlace ? el('div', { class: 'acciones' }, el('a', { class: 'btn fantasma', href: enlace, target: '_blank', rel: 'noopener', text: 'Abrir en Egman ↗' })) : null;
+
+    const info = el('div', { style: 'display:flex;flex-direction:column;gap:14px' },
+      m.activo ? el('span', { class: 'cinta', text: 'El que juego ahora' }) : null,
+      nombre, colores.childElementCount ? colores : null, bloqueCodigo, acciones);
+    const card = el('article', { class: `panel mazo${grande ? ' grande' : ''}${m.activo ? ' activo' : ''}` }, foto, info);
+    card.append(esquina('ad'));
+    return card;
+  }
+
+  function pintar(d) {
+    const main = document.getElementById('contenido');
+    main.replaceChildren();
+
+    if (typeof d.rango === 'string' && d.rango) {
+      document.getElementById('rango').hidden = false;
+      document.getElementById('rango-valor').textContent = d.rango;
+      if (esIcono(d.iconoRango)) { const i = document.getElementById('rango-icono'); i.src = d.iconoRango; i.hidden = false; }
+    }
+    if (d.actualizado) {
+      const f = new Date(d.actualizado);
+      if (!isNaN(f)) document.getElementById('actualizado').textContent = ' · última actualización: ' +
+        f.toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    const mazos = Array.isArray(d.mazos) ? d.mazos.filter((m) => m && typeof m.nombre === 'string') : [];
+    if (!mazos.length) { main.append(el('div', { class: 'panel aviso', text: 'Todavía no hay mazos publicados.' })); return; }
+
+    const activo = mazos.find((m) => m.activo);
+    const resto = mazos.filter((m) => m !== activo);
+    if (activo) {
+      main.append(el('h2', { class: 'seccion' }, el('span', { text: 'Ahora' }), document.createTextNode(' en la ranked')));
+      main.append(tarjeta(activo, true));
+    }
+    if (resto.length) {
+      main.append(el('h2', { class: 'seccion' }, el('span', { text: activo ? 'Otras' : 'Todas' }), document.createTextNode(activo ? ' listas' : ' las listas')));
+      const rej = el('div', { class: 'rejilla' });
+      for (const m of resto) rej.append(tarjeta(m, false));
+      main.append(rej);
+    }
+  }
+
+  fetch(URL_DATOS, { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(pintar)
+    .catch(() => {
+      document.getElementById('contenido').replaceChildren(
+        el('div', { class: 'panel aviso', text: 'No se han podido cargar los mazos. Prueba a recargar en un momento.' }));
+    });
+})();
+</script>
+</body>
+</html>
