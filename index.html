@@ -103,6 +103,20 @@ h2.seccion span { color: var(--rojo); }
 .sin-codigo { color: var(--beige); font-style: italic; }
 .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
 
+/* ── Temporadas (sets) y versiones ── */
+.temporadas { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; }
+.temporadas .btn[aria-pressed='true'] { background: var(--rojo); }
+.temporadas .btn small { font-size: .7em; opacity: .75; }
+.versiones { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.versiones .etq { font: 13px/1 var(--titulo); color: var(--beige); letter-spacing: 1px; margin-right: 2px; }
+.versiones button {
+  appearance: none; cursor: pointer; border: 2px solid var(--beige); border-radius: 999px; padding: 4px 10px;
+  background: transparent; color: var(--blanco); font: 600 13px/1 var(--cuerpo);
+}
+.versiones button:hover { border-color: var(--blanco); }
+.versiones button[aria-pressed='true'] { background: var(--blanco); border-color: var(--blanco); color: var(--negro); }
+.nota-historico { color: var(--beige); margin: -6px 0 18px; }
+
 .aviso { padding: 26px; text-align: center; color: var(--texto-2); }
 footer { margin-top: 48px; text-align: center; color: var(--beige); font-size: 14px; }
 footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); }
@@ -174,15 +188,21 @@ footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); 
     setTimeout(() => { boton.textContent = 'Copiar'; boton.classList.remove('ok'); }, 1600);
   }
 
-  function tarjeta(m, grande) {
-    const codigo = esCodigo(m.codigo) ? m.codigo : null;
+  /**
+   * `m.versiones` (si viene) son las versiones de esa temporada; los campos sueltos de `m` son la primera.
+   * `idx` es la versión que se enseña: al pulsar otra, la tarjeta se vuelve a pintar con ella.
+   */
+  function tarjeta(m, grande, idx = 0) {
+    const versiones = Array.isArray(m.versiones) ? m.versiones.filter((x) => x && typeof x.version === 'string') : [];
+    const v = versiones[idx] || m;
+    const codigo = esCodigo(v.codigo) ? v.codigo : null;
     const enlace = codigo ? EGMAN + encodeURIComponent(codigo) : null;
-    const titulo = `${m.nombre}${m.version ? ' ' + m.version : ''}`;
+    const titulo = `${m.nombre}${v.version ? ' ' + v.version : ''}`;
 
     let foto;
-    if (esImagen(m.imagen)) {
-      const img = el('img', { src: m.imagen, alt: `Lista de ${titulo}`, loading: grande ? 'eager' : 'lazy', decoding: 'async' });
-      foto = el('a', { class: 'foto', href: m.imagen, target: '_blank', rel: 'noopener', title: 'Ver la lista a tamaño completo' }, img);
+    if (esImagen(v.imagen)) {
+      const img = el('img', { src: v.imagen, alt: `Lista de ${titulo}`, loading: grande ? 'eager' : 'lazy', decoding: 'async' });
+      foto = el('a', { class: 'foto', href: v.imagen, target: '_blank', rel: 'noopener', title: 'Ver la lista a tamaño completo' }, img);
       // Si la imagen aún no está (Pages tarda ~1 min en publicarla), la tarjeta sigue siendo útil.
       img.addEventListener('error', () => foto.replaceWith(fotoVacia('La imagen llega en un momento')), { once: true });
     } else {
@@ -193,7 +213,7 @@ footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); 
                     : el('div', { class: 'foto vacia', text: txt });
     }
 
-    const nombre = el('h3', { class: 'nombre' }, document.createTextNode(m.nombre), m.version ? el('small', { text: m.version }) : null);
+    const nombre = el('h3', { class: 'nombre' }, document.createTextNode(m.nombre), v.version ? el('small', { text: v.version }) : null);
     const colores = el('div', { class: 'colores', 'aria-hidden': 'true' });
     for (const c of (m.colores || []).filter(esHex)) { const i = el('i'); i.style.background = c; colores.append(i); }
 
@@ -202,19 +222,31 @@ footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); 
       boton.addEventListener('click', () => copiar(valor, boton));
       return el('div', { class: 'codigo' }, el('code', {}, el('small', { text: etiqueta }), document.createTextNode(valor)), boton);
     }
-    const codigoJuego = esCodigoJuego(m.codigoJuego) ? m.codigoJuego : null;
+    const codigoJuego = esCodigoJuego(v.codigoJuego) ? v.codigoJuego : null;
     const filas = [codigoJuego && filaCodigo('Código del juego', codigoJuego), codigo && filaCodigo('Código Egman', codigo)].filter(Boolean);
     const bloqueCodigo = filas.length ? el('div', { class: 'codigos' }, ...filas)
                                       : el('p', { class: 'sin-codigo', text: 'Sin código publicado todavía.' });
     const acciones = enlace ? el('div', { class: 'acciones' }, el('a', { class: 'btn fantasma', href: enlace, target: '_blank', rel: 'noopener', text: 'Abrir en Egman ↗' })) : null;
 
+    let selector = null;
+    if (versiones.length > 1) {
+      selector = el('div', { class: 'versiones', role: 'group', 'aria-label': `Versiones de ${m.nombre}` }, el('span', { class: 'etq', text: 'Versiones' }));
+      versiones.forEach((x, i) => {
+        const b = el('button', { type: 'button', text: x.version || '—', 'aria-pressed': String(i === idx) });
+        b.addEventListener('click', () => { if (i !== idx) card.replaceWith(tarjeta(m, grande, i)); });
+        selector.append(b);
+      });
+    }
+
     const info = el('div', { style: 'display:flex;flex-direction:column;gap:14px' },
-      m.activo ? el('span', { class: 'cinta', text: 'El que juego ahora' }) : null,
-      nombre, colores.childElementCount ? colores : null, bloqueCodigo, acciones);
+      m.activo && idx === 0 ? el('span', { class: 'cinta', text: 'El que juego ahora' }) : null,
+      nombre, colores.childElementCount ? colores : null, selector, bloqueCodigo, acciones);
     const card = el('article', { class: `panel mazo${grande ? ' grande' : ''}${m.activo ? ' activo' : ''}` }, foto, info);
     card.append(esquina('ad'));
     return card;
   }
+
+  const validos = (lista) => (Array.isArray(lista) ? lista.filter((m) => m && typeof m.nombre === 'string') : []);
 
   function pintar(d) {
     const main = document.getElementById('contenido');
@@ -231,20 +263,55 @@ footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); 
         f.toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     }
 
-    const mazos = Array.isArray(d.mazos) ? d.mazos.filter((m) => m && typeof m.nombre === 'string') : [];
-    if (!mazos.length) { main.append(el('div', { class: 'panel aviso', text: 'Todavía no hay mazos publicados.' })); return; }
+    const actual = typeof d.temporadaActual === 'string' ? d.temporadaActual : '';
+    const historico = (Array.isArray(d.historico) ? d.historico : [])
+      .filter((t) => t && typeof t.temporada === 'string' && validos(t.mazos).length);
+
+    // Pestañas de temporada solo si hay histórico: sin él, la página es la de siempre.
+    const cuerpo = el('div');
+    if (historico.length) {
+      const tabs = el('div', { class: 'temporadas', role: 'group', 'aria-label': 'Temporada' });
+      const opciones = [{ temporada: actual, mazos: d.mazos, esActual: true }, ...historico];
+      opciones.forEach((t, i) => {
+        const b = el('button', { type: 'button', class: 'btn fantasma', 'aria-pressed': String(i === 0) },
+          document.createTextNode(t.temporada || 'Actual'), t.esActual ? el('small', { text: ' · actual' }) : null);
+        b.addEventListener('click', () => {
+          for (const x of tabs.children) x.setAttribute('aria-pressed', String(x === b));
+          pintarTemporada(cuerpo, t);
+        });
+        tabs.append(b);
+      });
+      main.append(tabs);
+    }
+    main.append(cuerpo);
+    pintarTemporada(cuerpo, { temporada: actual, mazos: d.mazos, esActual: true });
+  }
+
+  function pintarTemporada(cont, t) {
+    cont.replaceChildren();
+    const mazos = validos(t.mazos);
+    if (!mazos.length) { cont.append(el('div', { class: 'panel aviso', text: 'Todavía no hay mazos publicados.' })); return; }
+
+    if (!t.esActual) {
+      cont.append(el('h2', { class: 'seccion' }, el('span', { text: t.temporada }), document.createTextNode(' · lo que jugué')));
+      cont.append(el('p', { class: 'nota-historico', text: 'Listas de una temporada anterior: puede que ya no estén al día con el meta.' }));
+      const rej = el('div', { class: 'rejilla' });
+      for (const m of mazos) rej.append(tarjeta({ ...m, activo: false }, false));
+      cont.append(rej);
+      return;
+    }
 
     const activo = mazos.find((m) => m.activo);
     const resto = mazos.filter((m) => m !== activo);
     if (activo) {
-      main.append(el('h2', { class: 'seccion' }, el('span', { text: 'Ahora' }), document.createTextNode(' en la ranked')));
-      main.append(tarjeta(activo, true));
+      cont.append(el('h2', { class: 'seccion' }, el('span', { text: 'Ahora' }), document.createTextNode(' en la ranked')));
+      cont.append(tarjeta(activo, true));
     }
     if (resto.length) {
-      main.append(el('h2', { class: 'seccion' }, el('span', { text: activo ? 'Otras' : 'Todas' }), document.createTextNode(activo ? ' listas' : ' las listas')));
+      cont.append(el('h2', { class: 'seccion' }, el('span', { text: activo ? 'Otras' : 'Todas' }), document.createTextNode(activo ? ' listas' : ' las listas')));
       const rej = el('div', { class: 'rejilla' });
       for (const m of resto) rej.append(tarjeta(m, false));
-      main.append(rej);
+      cont.append(rej);
     }
   }
 
