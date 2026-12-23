@@ -54,7 +54,7 @@ header.cabecera { display: grid; grid-template-columns: 1fr auto; gap: 24px; ali
 .marca h1 { margin: 0; font: clamp(44px, 9vw, 86px)/.9 var(--titulo); letter-spacing: 2px; text-shadow: 4px 4px 0 var(--negro); }
 .marca p { margin: 6px 0 0; font: clamp(18px, 3.2vw, 28px)/1 var(--titulo); color: var(--rojo); letter-spacing: 1.5px; }
 .rango { display: flex; align-items: center; gap: 14px; padding: 16px 26px 16px 18px; min-width: 240px; }
-.rango img { width: 92px; height: auto; filter: drop-shadow(0 4px 10px rgba(250, 97, 83, .35)); }
+.rango img { height: 60px; width: auto; max-width: 132px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(250, 97, 83, .35)); }
 .rango .etq { font: 14px/1 var(--titulo); color: var(--beige); letter-spacing: 1px; }
 .rango .valor { font: 34px/1.05 var(--titulo); margin-top: 4px; }
 @media (max-width: 640px) { header.cabecera { grid-template-columns: 1fr; } .rango { justify-self: start; } }
