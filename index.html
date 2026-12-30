@@ -7,6 +7,8 @@
 <meta name="description" content="Las listas de Digimon Alysion que juega Pelitero, con su imagen y su código para copiar.">
 <!-- El Tracker sustituye https://gist.githubusercontent.com/PeliteroYT/747f56745c21e40762b0a54eb4fe18d9/raw/datos.json al publicar (datos.json del Gist). En local, ?datos=<url> o datos.json al lado. -->
 <meta name="datos" content="https://gist.githubusercontent.com/PeliteroYT/747f56745c21e40762b0a54eb4fe18d9/raw/datos.json">
+<!-- Y https://raw.githubusercontent.com/PeliteroYT/peliteroyt.github.io/HEAD/ por la dirección directa de los ficheros del repo: de ahí salen las imágenes que Pages aún no ha publicado. -->
+<meta name="repo" content="https://raw.githubusercontent.com/PeliteroYT/peliteroyt.github.io/HEAD/">
 <link rel="icon" href="rango-master.png">
 <style>
 /* Estética del pack «The Demonic Forest» RED (D151), reconstruida en CSS: sin PNG del pack.
@@ -154,6 +156,9 @@ footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); 
   const param = new URLSearchParams(location.search).get('datos');
   const URL_DATOS = meta.startsWith('https://') ? meta : (param || 'datos.json');
 
+  const repo = document.querySelector('meta[name="repo"]').content;
+  const URL_REPO = repo.startsWith('https://') ? repo : null;
+
   const EGMAN = 'https://deckbuilder.egmanevents.com/d/';
   const esImagen = (s) => typeof s === 'string' && /^img\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/.test(s);
   const esIcono = (s) => typeof s === 'string' && /^[A-Za-z0-9_-]+\.(png|webp)$/.test(s);
@@ -203,8 +208,14 @@ footer b { font: 16px var(--titulo); letter-spacing: 1px; color: var(--blanco); 
     if (esImagen(v.imagen)) {
       const img = el('img', { src: v.imagen, alt: `Lista de ${titulo}`, loading: grande ? 'eager' : 'lazy', decoding: 'async' });
       foto = el('a', { class: 'foto', href: v.imagen, target: '_blank', rel: 'noopener', title: 'Ver la lista a tamaño completo' }, img);
-      // Si la imagen aún no está (Pages tarda ~1 min en publicarla), la tarjeta sigue siendo útil.
-      img.addEventListener('error', () => foto.replaceWith(fotoVacia('La imagen llega en un momento')), { once: true });
+      // Pages tarda ~1 min en publicar una imagen nueva (horas, si GitHub va mal), pero en el repo ya está:
+      // se pide allí. Si tampoco llega, la tarjeta sigue siendo útil sin foto.
+      let respaldo = URL_REPO && URL_REPO + v.imagen;
+      img.addEventListener('error', () => {
+        if (!respaldo) { foto.replaceWith(fotoVacia('La imagen llega en un momento')); return; }
+        img.src = foto.href = respaldo;
+        respaldo = null;
+      });
     } else {
       foto = fotoVacia('Sin imagen todavía');
     }
